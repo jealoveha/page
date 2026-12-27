@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="작업일지·프로모션 캘린더·독후감 서재·포켓몬 대시보드로 가는 페이지 모음.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="내 페이지">
+<meta name="application-name" content="내 페이지">
+<meta name="format-detection" content="telephone=no">
+<title>내 페이지</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='86'%3E%F0%9F%97%82%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%23f6f5f1'/%3E%3Ctext%20x='50'%20y='68'%20font-size='54'%20text-anchor='middle'%3E%F0%9F%97%82%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --line: #e6e2da;
+    --line-soft: #ece8e0;
+    --line-hover: #d8d2c5;
+    --ink: #1e293b;
+    --ink-2: #55606f;
+    --ink-3: #8b94a1;
+    --shadow-sm: 0 1px 2px rgba(30, 41, 59, 0.04), 0 5px 14px rgba(30, 41, 59, 0.05);
+    --shadow-lg: 0 4px 10px rgba(30, 41, 59, 0.07), 0 18px 38px rgba(30, 41, 59, 0.13);
+    --radius: 20px;
+    --pad-x: 36px;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 460px at 50% -160px, #fcfbf8 0%, rgba(252, 251, 248, 0) 72%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 46px var(--pad-x) 64px; }
+
+  .page-head h1 {
+    font-size: clamp(27px, 2.9vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+
+  .group { margin-top: 30px; }
+  .group + .group { margin-top: 52px; padding-top: 30px; border-top: 1px solid var(--line); }
+  .group-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.005em;
+    color: var(--ink-2);
+  }
+  .group-label::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .cards { list-style: none; display: grid; }
+  .cards--work { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .cards--pokemon { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .cell { min-width: 0; }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 11px 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-2px); border-color: var(--line-hover); box-shadow: var(--shadow-lg); }
+    .card:hover .arrow { transform: translateX(3px); color: var(--ink); }
+  }
+  .card:active { transform: translateY(0) scale(0.985); }
+  .card:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+
+  .thumb {
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line-soft);
+    background: #f1efe9;
+  }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+  .name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 4px 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  .cards--pokemon .name { padding-top: 10px; font-size: 18px; }
+  .arrow {
+    flex: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-3);
+    opacity: 0.7;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  @media (max-width: 900px) {
+    :root { --pad-x: 26px; }
+    .wrap { padding-top: 38px; padding-bottom: 52px; }
+    .cards--work { gap: 16px; }
+    .cards--pokemon { gap: 14px; }
+    .name { font-size: 17.5px; }
+    .cards--pokemon .name { font-size: 16px; }
+    .group + .group { margin-top: 44px; padding-top: 26px; }
+  }
+  @media (max-width: 620px) {
+    :root { --pad-x: 18px; }
+    .wrap { padding-top: 24px; padding-bottom: 30px; }
+    .group { margin-top: 20px; }
+    .group + .group { margin-top: 26px; padding-top: 16px; }
+    .group-label { font-size: 12.5px; gap: 7px; margin-bottom: 9px; }
+    .group-label::before { width: 6px; height: 6px; }
+    .cards--work, .cards--pokemon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .card { padding: 7px 7px 9px; border-radius: 15px; }
+    .thumb { border-radius: 9px; }
+    .name, .cards--pokemon .name { padding: 8px 2px 0; font-size: 15.5px; }
+    .arrow { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="page-head">
+    <h1>내 페이지</h1>
+  </header>
+
+  <section class="group" aria-labelledby="label-work">
+    <h2 class="group-label" id="label-work">내 작업</h2>
+    <ul class="cards cards--work" role="list">
+      <li class="cell">
+        <a class="card" href="https://jealoveha.github.io/writing-log/">
+          <span class="thumb"><img src="thumbs/writing-log.jpg" alt="" width="640" height="400" decoding="async"></span>
+          <span class="name"><span>작업일지</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+      <li class="cell">
+        <a class="card" href="https://jealoveha.github.io/promo-cal/">
+          <span class="thumb"><img src="thumbs/promo-cal.jpg" alt="" width="640" height="400" decoding="async"></span>
+          <span class="name"><span>프로모션</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+      <li class="cell">
+        <a class="card" href="https://jealoveha.github.io/reading-log/">
+          <span class="thumb"><img src="thumbs/reading-log.jpg" alt="" width="640" height="400" decoding="async"></span>
+          <span class="name"><span>독후감</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="group" aria-labelledby="label-pokemon">
+    <h2 class="group-label" id="label-pokemon">포켓몬 대시보드</h2>
+    <ul class="cards cards--pokemon" role="list">
+      <li class="cell">
+        <a class="card" href="https://jealoveha.github.io/family-pokemon/ha-ha/">
+          <span class="thumb"><img src="thumbs/ha-ha.jpg" alt="" width="640" height="400" decoding="async"></span>
+          <span class="name"><span>우리집</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+      <li class="cell">
+        <a class="card" href="https://jealoveha.github.io/family-pokemon/yoon-yul/">
+          <span class="thumb"><img src="thumbs/yoon-yul.jpg" alt="" width="640" height="400" decoding="async"></span>
+          <span class="name"><span>윤율이</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+      <li class="cell">
+        <a class="card" href="https://jealoveha.github.io/family-pokemon/woo-ah/">
+          <span class="thumb"><img src="thumbs/woo-ah.jpg" alt="" width="640" height="400" decoding="async"></span>
+          <span class="name"><span>현우현아</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+      <li class="cell">
+        <a class="card" href="https://jealoveha.github.io/family-pokemon/somi/">
+          <span class="thumb"><img src="thumbs/somi.jpg" alt="" width="640" height="400" decoding="async"></span>
+          <span class="name"><span>소미네</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
